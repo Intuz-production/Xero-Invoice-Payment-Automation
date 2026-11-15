@@ -1,0 +1,1718 @@
+{
+  "id": "AR38WpdjwjGQlnID",
+  "meta": {
+    "instanceId": "a5925672c1c1d5613a7bfd347269edc98458b5a7e08f0bf7445ee5349c8e0d91"
+  },
+  "name": "Collect Xero invoice payments with Stripe Payment Links on WhatsApp",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "c53a5a6e-9ccb-4233-b9a4-63da4609e149",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "width": 480,
+        "height": 896,
+        "content": "## Collect Xero invoice payments with Stripe Payment Links on WhatsApp\n\n### How it works\n\nThis workflow listens for Xero invoice webhooks, verifies the webhook signature, and processes approved sales invoices. For each eligible invoice, it checks whether a Stripe Payment Link already exists; if not, it fetches contact details, validates a WhatsApp number, creates a Stripe price and payment link, saves it, and sends it via WhatsApp. A separate Stripe payment-success path records paid invoices back into Xero, handles Stripe fees with an optional journal entry, and updates the local link/payment tracking table. Failure and duplicate-payment branches notify Slack.\n\n### Setup steps\n\n- Configure the Xero webhook URL and signing secret, and set up Xero API/OAuth credentials with access to invoices, contacts, payments, and manual journals.\n- Configure Stripe credentials for creating prices/payment links and for the payment-succeeded trigger; ensure Stripe metadata includes enough invoice/link identifiers for reconciliation.\n- Set up the n8n Data Tables used for payment-link lookup, saved links, sent/paid status, and account configuration mappings.\n- Configure the WAHA host/session settings for WhatsApp number checks and message sending.\n- Connect Slack credentials and choose channels for duplicate payment and workflow failure alerts.\n- Review the Xero tenant ID, Stripe product/price parameters, Xero bank/account codes, fee journal account codes, and WhatsApp message template values in the code and HTTP request nodes.\n\n### Customization\n\nCustomize the invoice eligibility filter, WhatsApp message wording, Stripe Payment Link options, duplicate-payment alert behavior, and Xero account mappings for your chart of accounts and collection process."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "96b9d031-9e3f-4fe9-a932-2339a103ad18",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        560,
+        144
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 640,
+        "height": 304,
+        "content": "## Verify Xero webhook\n\nReceives invoice events from Xero, computes the webhook signature, and branches based on whether the request is authentic."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d99e2504-5170-4f92-852c-5ad855423b4e",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1232,
+        0
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 400,
+        "height": 560,
+        "content": "## Respond and extract events\n\nReturns the appropriate webhook response, rejecting invalid requests or acknowledging valid ones before extracting invoice event payloads."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "a6eaa3d1-ebf3-41af-8994-4489fbfdfaf1",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1664,
+        48
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 848,
+        "height": 304,
+        "content": "## Fetch eligible invoices\n\nRetrieves invoice details from Xero, normalizes them, filters for approved sales invoices, and starts looping through each invoice."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "7b58b59b-6b3c-4e05-9bff-577caf8cf7f9",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2544,
+        112
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 320,
+        "content": "## Check existing links\n\nLooks up the invoice in the local tracking table and skips back to the invoice loop when a payment link already exists."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e55094f3-95fc-472d-a8f5-aafdcdc82464",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2992,
+        48
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 848,
+        "height": 304,
+        "content": "## Prepare WhatsApp recipient\n\nFetches the Xero contact, builds the payment-link request data, checks the contact's WhatsApp number, and confirms the usable recipient details."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "85fda2e7-2b58-451b-80bc-8645f28f57fb",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3872,
+        48
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 624,
+        "height": 304,
+        "content": "## Create and store link\n\nCreates the Stripe price and payment link for the invoice, then saves the generated link details to the local data table."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "743cf7f5-af1e-47ae-afb6-f4ec893a648a",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4528,
+        16
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 320,
+        "content": "## Send WhatsApp link\n\nSends the Stripe Payment Link to the customer through WhatsApp and marks the invoice link as sent before returning to the invoice loop."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "71c759f0-0cfc-4999-84ef-9bce62ac5a5a",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        560,
+        848
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 864,
+        "height": 304,
+        "content": "## Parse Stripe payment\n\nHandles successful Stripe payment events, extracts the payment details, finds the corresponding saved link row, and checks whether the payment was already recorded."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e70a0849-bb46-4dba-ac72-ba8f4c30d123",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1472,
+        624
+      ],
+      "parameters": {
+        "color": 7,
+        "height": 368,
+        "content": "## Alert duplicate payment\n\nSends a Slack notification when a Stripe payment appears to have already been recorded, preventing duplicate Xero posting."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "7461a09f-285e-4fce-9bde-9dc6bfa3e240",
+      "name": "Sticky Note10",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1472,
+        1024
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 640,
+        "height": 304,
+        "content": "## Map payment posting\n\nRetrieves Stripe charge and fee details, loads Xero account configuration, and maps the payment into the structure needed for Xero."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e5266942-2ec3-4ccc-822b-18ad8a6bd0b9",
+      "name": "Sticky Note11",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2144,
+        848
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 848,
+        "height": 400,
+        "content": "## Record payment and fees\n\nPosts the payment to Xero, branches on whether a Stripe fee exists, optionally creates a fee journal, and marks the local payment link row as paid."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "c9e32242-fd8e-47a6-827a-5a200b3f56b4",
+      "name": "Sticky Note12",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        560,
+        1344
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 304,
+        "content": "## Report workflow failures\n\nCatches workflow errors and sends a Slack alert for operational visibility."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "078a2a55-2455-4ba2-ad41-6fade5460a7e",
+      "name": "When Xero Invoice Triggered",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        608,
+        272
+      ],
+      "webhookId": "f6160cbd-4390-421b-9259-ab3215f3719d",
+      "parameters": {
+        "path": "xero-invoice-payment-link",
+        "options": {
+          "rawBody": true
+        },
+        "httpMethod": "POST",
+        "responseMode": "responseNode"
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "32429580-b38f-47a1-8c07-2f05952d3551",
+      "name": "Compute Signature",
+      "type": "n8n-nodes-base.crypto",
+      "position": [
+        832,
+        272
+      ],
+      "parameters": {
+        "action": "hmac",
+        "encoding": "base64",
+        "binaryData": true,
+        "dataPropertyName": "computedSignature"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "d0338a22-76a0-4c22-8140-b657d337c2e0",
+      "name": "If Signature Matches",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1056,
+        272
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.computedSignature }}",
+              "rightValue": "={{ $json.headers['x-xero-signature'] }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "b8c56d5c-7c32-4abb-9ccd-26bace9ae098",
+      "name": "Respond with HTTP 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        1280,
+        176
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "noData"
+      },
+      "typeVersion": 1.5
+    },
+    {
+      "id": "cd53e4ef-21fa-40a6-ae40-6d46c5a84a7d",
+      "name": "Extract Events From Invoice",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1488,
+        176
+      ],
+      "parameters": {
+        "jsCode": "const body = $('When Xero Invoice Triggered').first().json.body || {};\nconst events = Array.isArray(body.events) ? body.events : [];\nconst seen = {};\nconst out = [];\nevents.forEach(e => {\n  if (e.eventCategory !== 'INVOICE') return;\n  const key = e.tenantId + ':' + e.resourceId;\n  if (seen[key]) return;\n  seen[key] = true;\n  out.push({ json: { invoiceId: e.resourceId, tenantId: e.tenantId, eventType: e.eventType } });\n});\nreturn out;"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "1cb17833-3a29-4361-9563-b651d56c69e4",
+      "name": "Fetch Xero Invoice Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1712,
+        176
+      ],
+      "parameters": {
+        "url": "=https://api.xero.com/api.xro/2.0/Invoices/{{ $json.invoiceId }}",
+        "options": {},
+        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xero-tenant-id",
+              "value": "={{ $json.tenantId }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "nodeCredentialType": "xeroOAuth2Api"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "8871d0a0-fbc0-4cfc-b805-5f5b9341654b",
+      "name": "Prepare Invoice Data",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1936,
+        176
+      ],
+      "parameters": {
+        "jsCode": "const events = $('Extract Events From Invoice').all();\nconst out = [];\n$input.all().forEach((item, i) => {\n  const inv = (item.json.Invoices || [])[0];\n  if (!inv) return;\n  const ev = events[i] ? events[i].json : {};\n  out.push({ json: {\n    invoiceId: inv.InvoiceID,\n    tenantId: ev.tenantId,\n    invoiceNumber: inv.InvoiceNumber || '',\n    type: inv.Type,\n    status: inv.Status,\n    amountDue: Number(inv.AmountDue || 0),\n    currency: inv.CurrencyCode,\n    contactId: inv.Contact ? inv.Contact.ContactID : '',\n    contactName: inv.Contact ? inv.Contact.Name : ''\n  } });\n});\nreturn out;"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "b30d1b52-777f-41b5-96c3-6118e8cb7c26",
+      "name": "Filter Approved Sales Invoices",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        2160,
+        176
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "ACCREC"
+            },
+            {
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "AUTHORISED"
+            },
+            {
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "leftValue": "={{ $json.amountDue }}",
+              "rightValue": 0
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "7f17a421-33cb-4cc5-a66f-dfd9a9022900",
+      "name": "Find Payment Link",
+      "type": "n8n-nodes-base.dataTable",
+      "position": [
+        2592,
+        272
+      ],
+      "parameters": {
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "xero_invoice_id",
+              "keyValue": "={{ $('Loop Through Invoices in Batches').first().json.invoiceId }}"
+            }
+          ]
+        },
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_N8N_DATA_TABLE_ID",
+          "cachedResultName": "invoice_payment_links"
+        }
+      },
+      "typeVersion": 1.1,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "7a32c457-5d55-4365-b7c1-5e6c271245c1",
+      "name": "If Payment Link Exists",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        2816,
+        272
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ !$json.id }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "0fb37271-7072-4aa5-b1d5-ce2fe47bb634",
+      "name": "Fetch Xero Contact Info",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3040,
+        176
+      ],
+      "parameters": {
+        "url": "=https://api.xero.com/api.xro/2.0/Contacts/{{ $('Loop Through Invoices in Batches').first().json.contactId }}",
+        "options": {},
+        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xero-tenant-id",
+              "value": "={{ $('Loop Through Invoices in Batches').first().json.tenantId }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "nodeCredentialType": "xeroOAuth2Api"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "f85f7fe8-0d4d-44d4-8d0f-91fc2b99ea62",
+      "name": "Build Stripe Payment Request",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        3248,
+        176
+      ],
+      "parameters": {
+        "jsCode": "const inv = $('Loop Through Invoices in Batches').first().json;\nconst c = ($input.first().json.Contacts || [])[0] || {};\nconst phones = (c.Phones || []).filter(p => p.PhoneNumber);\nconst pick = phones.find(p => p.PhoneType === 'MOBILE') || phones[0];\nif (!pick) throw new Error('Invoice ' + inv.invoiceNumber + ': contact \"' + inv.contactName + '\" has no phone number in Xero');\nconst raw = String(pick.PhoneNumber).trim();\nlet phone;\nif (raw.startsWith('+')) {\n  phone = raw.replace(/\\D/g, '');\n} else {\n  const cc = String(pick.PhoneCountryCode || '').replace(/\\D/g, '');\n  const rest = (String(pick.PhoneAreaCode || '') + raw).replace(/\\D/g, '').replace(/^0+/, '');\n  phone = cc + rest;\n}\nif (phone.length < 11) throw new Error('Invoice ' + inv.invoiceNumber + ': phone for \"' + inv.contactName + '\" has no country code (' + phone + '). Add it in Xero.');\nconst zeroDecimal = ['BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'];\nconst currency = String(inv.currency).toUpperCase();\nconst divisor = zeroDecimal.includes(currency) ? 1 : 100;\nconst unitAmount = Math.round(inv.amountDue * divisor);\nreturn [{ json: {\n  invoiceId: inv.invoiceId,\n  tenantId: inv.tenantId,\n  invoiceNumber: inv.invoiceNumber,\n  contactName: inv.contactName,\n  phone: phone,\n  amountDue: inv.amountDue,\n  currency: currency,\n  unitAmount: unitAmount\n} }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "14483b65-bfb2-4f9a-8b40-81126a9098bd",
+      "name": "Verify WhatsApp Number",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3472,
+        176
+      ],
+      "parameters": {
+        "url": "https://YOUR_WAHA_HOST/api/contacts/check-exists",
+        "options": {},
+        "sendQuery": true,
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "phone",
+              "value": "={{ $json.phone }}"
+            },
+            {
+              "name": "session",
+              "value": "default"
+            }
+          ]
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "c9bc60e4-ae79-491b-be21-73272e4cf33e",
+      "name": "Confirm Number Validity",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        3696,
+        176
+      ],
+      "parameters": {
+        "jsCode": "const req = $('Build Stripe Payment Request').first().json;\nconst r = $input.first().json || {};\nif (!r.numberExists) throw new Error('Invoice ' + req.invoiceNumber + ': ' + req.phone + ' is not on WhatsApp. No link sent.');\nreturn [{ json: Object.assign({}, req, { chatId: r.chatId || (req.phone + '@c.us') }) }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "3f8bf239-9325-4b49-949b-ae016e75dbcc",
+      "name": "Create Stripe Price Object",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3920,
+        176
+      ],
+      "parameters": {
+        "url": "https://api.stripe.com/v1/prices",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "currency",
+              "value": "={{ $json.currency.toLowerCase() }}"
+            },
+            {
+              "name": "unit_amount",
+              "value": "={{ $json.unitAmount }}"
+            },
+            {
+              "name": "product_data[name]",
+              "value": "={{ 'Invoice ' + $json.invoiceNumber }}"
+            },
+            {
+              "name": "metadata[xero_invoice_id]",
+              "value": "={{ $json.invoiceId }}"
+            }
+          ]
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'xero-price-' + $json.invoiceId + '-' + $json.unitAmount }}"
+            }
+          ]
+        },
+        "nodeCredentialType": "stripeApi"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "6a2eafe7-d5bc-469e-880e-771ba6bb3ff2",
+      "name": "Generate Stripe Payment Link",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        4128,
+        176
+      ],
+      "parameters": {
+        "url": "https://api.stripe.com/v1/payment_links",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "line_items[0][price]",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "line_items[0][quantity]",
+              "value": "1"
+            },
+            {
+              "name": "restrictions[completed_sessions][limit]",
+              "value": "1"
+            },
+            {
+              "name": "metadata[xero_invoice_id]",
+              "value": "={{ $('Confirm Number Validity').first().json.invoiceId }}"
+            },
+            {
+              "name": "metadata[xero_tenant_id]",
+              "value": "={{ $('Confirm Number Validity').first().json.tenantId }}"
+            },
+            {
+              "name": "metadata[xero_invoice_number]",
+              "value": "={{ $('Confirm Number Validity').first().json.invoiceNumber }}"
+            },
+            {
+              "name": "payment_intent_data[metadata][xero_invoice_id]",
+              "value": "={{ $('Confirm Number Validity').first().json.invoiceId }}"
+            },
+            {
+              "name": "payment_intent_data[metadata][xero_tenant_id]",
+              "value": "={{ $('Confirm Number Validity').first().json.tenantId }}"
+            },
+            {
+              "name": "payment_intent_data[metadata][xero_invoice_number]",
+              "value": "={{ $('Confirm Number Validity').first().json.invoiceNumber }}"
+            }
+          ]
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'xero-plink-' + $('Confirm Number Validity').first().json.invoiceId + '-' + $('Confirm Number Validity').first().json.unitAmount }}"
+            }
+          ]
+        },
+        "nodeCredentialType": "stripeApi"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "c4eeb054-5540-4f47-b24d-5db05edbb9da",
+      "name": "Store Payment Link",
+      "type": "n8n-nodes-base.dataTable",
+      "position": [
+        4352,
+        176
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "phone": "={{ $('Confirm Number Validity').first().json.phone }}",
+            "amount": "={{ $('Confirm Number Validity').first().json.amountDue }}",
+            "status": "link_created",
+            "currency": "={{ $('Confirm Number Validity').first().json.currency }}",
+            "contact_name": "={{ $('Confirm Number Validity').first().json.contactName }}",
+            "invoice_number": "={{ $('Confirm Number Validity').first().json.invoiceNumber }}",
+            "xero_tenant_id": "={{ $('Confirm Number Validity').first().json.tenantId }}",
+            "xero_invoice_id": "={{ $('Confirm Number Validity').first().json.invoiceId }}",
+            "payment_link_url": "={{ $json.url }}",
+            "stripe_payment_link_id": "={{ $json.id }}"
+          },
+          "schema": [
+            {
+              "id": "xero_invoice_id",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "xero_invoice_id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "xero_tenant_id",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "xero_tenant_id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "invoice_number",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "invoice_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "contact_name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "phone",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount",
+              "type": "number",
+              "display": true,
+              "required": false,
+              "displayName": "amount",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "currency",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stripe_payment_link_id",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "stripe_payment_link_id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_link_url",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "payment_link_url",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": []
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "xero_invoice_id",
+              "keyValue": "={{ $('Confirm Number Validity').first().json.invoiceId }}"
+            }
+          ]
+        },
+        "options": {},
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_N8N_DATA_TABLE_ID",
+          "cachedResultName": "invoice_payment_links"
+        }
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "63307a70-4f7f-4319-a18c-5baf019f9d07",
+      "name": "Send Payment Link via WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        4576,
+        176
+      ],
+      "parameters": {
+        "url": "https://YOUR_WAHA_HOST/api/sendText",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "authentication": "genericCredentialType",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "session",
+              "value": "default"
+            },
+            {
+              "name": "chatId",
+              "value": "={{ $('Confirm Number Validity').first().json.chatId }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ 'Hi ' + $('Confirm Number Validity').first().json.contactName + ', invoice ' + $('Confirm Number Validity').first().json.invoiceNumber + ' for ' + $('Confirm Number Validity').first().json.currency + ' ' + Number($('Confirm Number Validity').first().json.amountDue).toFixed(2) + ' is ready. You can pay it online here: ' + $('Generate Stripe Payment Link').first().json.url + '\\n\\nThank you.' }}"
+            }
+          ]
+        },
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "b569b91d-bf76-4d85-ae96-643436c5fdcd",
+      "name": "Log Link as Sent",
+      "type": "n8n-nodes-base.dataTable",
+      "position": [
+        4800,
+        176
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "status": "sent"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": []
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "xero_invoice_id",
+              "keyValue": "={{ $('Confirm Number Validity').first().json.invoiceId }}"
+            }
+          ]
+        },
+        "options": {},
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_N8N_DATA_TABLE_ID",
+          "cachedResultName": "invoice_payment_links"
+        }
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "83563337-5b4c-4ad5-bf84-d3c90415c545",
+      "name": "Loop Through Invoices in Batches",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        2368,
+        176
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "857b62bb-5985-406d-be97-30990b400393",
+      "name": "Respond with HTTP 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        1280,
+        400
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 401
+        },
+        "respondWith": "noData"
+      },
+      "typeVersion": 1.5
+    },
+    {
+      "id": "eb5314b0-b0f3-4b9c-a1ee-a85cd5641d0f",
+      "name": "When Stripe Payment Confirmed",
+      "type": "n8n-nodes-base.stripeTrigger",
+      "position": [
+        608,
+        976
+      ],
+      "webhookId": "d541a378-8a1a-45e3-98fb-528e9a1fe2ee",
+      "parameters": {
+        "events": [
+          "payment_intent.succeeded"
+        ]
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "0a50b1d7-0f5d-48c2-8520-49c38d81ee6d",
+      "name": "Extract Payment Details",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        832,
+        976
+      ],
+      "parameters": {
+        "jsCode": "const pi = $input.first().json.data.object;\nconst md = pi.metadata || {};\nif (!md.xero_invoice_id) return [];\nif (!pi.latest_charge) throw new Error('PaymentIntent ' + pi.id + ' has no charge');\nreturn [{ json: {\n  paymentIntentId: pi.id,\n  invoiceId: md.xero_invoice_id,\n  tenantId: md.xero_tenant_id,\n  invoiceNumber: md.xero_invoice_number || '',\n  chargeId: pi.latest_charge,\n  currency: String(pi.currency).toUpperCase(),\n  amountMinor: pi.amount_received,\n  created: pi.created\n} }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "7cd545dd-3086-439f-be56-b777a1a7e8c0",
+      "name": "Locate Payment Link Row",
+      "type": "n8n-nodes-base.dataTable",
+      "position": [
+        1056,
+        976
+      ],
+      "parameters": {
+        "limit": 1,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "xero_invoice_id",
+              "keyValue": "={{ $('Extract Payment Details').first().json.invoiceId }}"
+            }
+          ]
+        },
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_N8N_DATA_TABLE_ID",
+          "cachedResultName": "invoice_payment_links"
+        }
+      },
+      "typeVersion": 1.1,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "337e7b32-8b6d-4136-89e3-55e597c78ed9",
+      "name": "Check Payment Already Recorded",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1280,
+        976
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "paid"
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "5e3ef479-c4b0-4225-b2e0-757d001ddf06",
+      "name": "Alert Duplicate Payment",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        1520,
+        832
+      ],
+      "webhookId": "cc3b0d29-4bdb-4a37-8360-73c7756f4dc0",
+      "parameters": {
+        "text": "={{ 'Skipped: invoice ' + $('Extract Payment Details').first().json.invoiceNumber + ' is already marked paid from a payment link (charge ' + $('Extract Payment Details').first().json.chargeId + '). No changes made.' }}",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#your-alert-channel"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "8c83af9b-2610-4da4-8008-6e7886d115cb",
+      "name": "Fetch Charge and Fee Details",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1520,
+        1152
+      ],
+      "parameters": {
+        "url": "=https://api.stripe.com/v1/charges/{{ $('Extract Payment Details').first().json.chargeId }}",
+        "options": {},
+        "sendQuery": true,
+        "authentication": "predefinedCredentialType",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "expand[]",
+              "value": "balance_transaction"
+            }
+          ]
+        },
+        "nodeCredentialType": "stripeApi"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "8096c428-f2d6-441a-8651-d92fb0ef5088",
+      "name": "Retrieve Account Configuration",
+      "type": "n8n-nodes-base.dataTable",
+      "position": [
+        1744,
+        1152
+      ],
+      "parameters": {
+        "operation": "get",
+        "returnAll": true,
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_N8N_DATA_TABLE_ID",
+          "cachedResultName": "stripe_xero_config"
+        }
+      },
+      "executeOnce": true,
+      "typeVersion": 1.1
+    },
+    {
+      "id": "3c27ece6-e6c5-4380-b03e-3728b4af0653",
+      "name": "Map Payment Information",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1968,
+        1152
+      ],
+      "parameters": {
+        "jsCode": "const p = $('Extract Payment Details').first().json;\nconst charge = $('Fetch Charge and Fee Details').first().json;\nconst rows = $input.all().map(i => i.json);\nconst addr = (charge.billing_details && charge.billing_details.address) || {};\nconst country = String(addr.country || '').toUpperCase();\nlet row = rows.find(r => String(r.country || '').toUpperCase() === country && r.xero_tenant_id === p.tenantId);\nif (!row) row = rows.find(r => r.xero_tenant_id === p.tenantId);\nif (!row) throw new Error('No stripe_xero_config row for Xero tenant ' + p.tenantId + ' (invoice ' + p.invoiceNumber + ')');\nconst zeroDecimal = ['BIF','CLP','DJF','GNF','ISK','JPY','KMF','KRW','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF'];\nconst divisor = zeroDecimal.includes(p.currency) ? 1 : 100;\nconst amount = p.amountMinor / divisor;\nconst date = new Date(p.created * 1000).toISOString().slice(0, 10);\nconst bt = charge.balance_transaction || {};\nconst btCurrency = String(bt.currency || '').toUpperCase();\nconst btDivisor = zeroDecimal.includes(btCurrency) ? 1 : 100;\nconst feeRaw = btCurrency === p.currency ? (bt.fee || 0) / divisor : ((bt.fee || 0) / btDivisor) / (bt.exchange_rate || 1);\nconst fee = Math.round(feeRaw * 100) / 100;\nreturn [{ json: {\n  invoiceId: p.invoiceId,\n  tenantId: p.tenantId,\n  invoiceNumber: p.invoiceNumber,\n  chargeId: p.chargeId,\n  date: date,\n  amount: amount,\n  fee: fee,\n  payment: { Invoice: { InvoiceID: p.invoiceId }, Account: { Code: row.clearing_account }, Date: date, Amount: amount, Reference: p.chargeId },\n  feeJournal: { ManualJournals: [{ Narration: 'Stripe fee ' + p.chargeId + ' (' + p.invoiceNumber + ')', Date: date, Status: 'POSTED', JournalLines: [\n    { LineAmount: fee, AccountCode: row.fee_account, Description: 'Stripe fee' },\n    { LineAmount: -fee, AccountCode: row.clearing_account, Description: 'Stripe fee' }\n  ] }] }\n} }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "e5c5724c-3b51-4cdc-8aa1-b64eddfc4ee9",
+      "name": "Log Payment in Xero",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2192,
+        1072
+      ],
+      "parameters": {
+        "url": "https://api.xero.com/api.xro/2.0/Payments",
+        "method": "PUT",
+        "options": {},
+        "jsonBody": "={{ JSON.stringify($json.payment) }}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xero-tenant-id",
+              "value": "={{ $json.tenantId }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "nodeCredentialType": "xeroOAuth2Api"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "925f7d7e-1a6d-4070-8031-a061adfff2c0",
+      "name": "Check for Transaction Fee",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        2400,
+        1072
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "leftValue": "={{ $('Map Payment Information').first().json.fee }}",
+              "rightValue": 0
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "9287d517-8c26-4265-806e-f3cf26e07af8",
+      "name": "Record Fee in Journal",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2624,
+        976
+      ],
+      "parameters": {
+        "url": "https://api.xero.com/api.xro/2.0/ManualJournals",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={{ JSON.stringify($('Map Payment Information').first().json.feeJournal) }}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xero-tenant-id",
+              "value": "={{ $('Map Payment Information').first().json.tenantId }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "nodeCredentialType": "xeroOAuth2Api"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "8d374a56-97a8-4deb-a3ce-19382cf1cb31",
+      "name": "Mark Invoice as Paid",
+      "type": "n8n-nodes-base.dataTable",
+      "position": [
+        2848,
+        1072
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "status": "paid",
+            "stripe_charge_id": "={{ $('Map Payment Information').first().json.chargeId }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stripe_charge_id",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "stripe_charge_id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": []
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "xero_invoice_id",
+              "keyValue": "={{ $('Map Payment Information').first().json.invoiceId }}"
+            }
+          ]
+        },
+        "options": {},
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_YOUR_N8N_DATA_TABLE_ID",
+          "cachedResultName": "invoice_payment_links"
+        }
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "c23816d2-88b4-4fee-91f9-ff282cdbe9ff",
+      "name": "When Workflow Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "position": [
+        608,
+        1472
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "4524cdad-aa4d-4470-902a-33a09513e9f4",
+      "name": "Notify Failure Via Slack",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        832,
+        1472
+      ],
+      "webhookId": "a587a225-954d-4afa-bbdd-71be8ff55be4",
+      "parameters": {
+        "text": "={{ 'Xero payment link workflow failed at ' + $json.execution.lastNodeExecuted + ': ' + $json.execution.error.message + ' (execution ' + $json.execution.id + ')' }}",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#your-alert-channel"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.3
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "versionId": "0ed3450a-0e99-47ce-9773-efb71acfcf56",
+  "nodeGroups": [
+    {
+      "id": "da0e34e8-a48c-4084-a29b-321d1f67c924",
+      "name": "1. Verify webhook",
+      "nodeIds": [
+        "32429580-b38f-47a1-8c07-2f05952d3551",
+        "d0338a22-76a0-4c22-8140-b657d337c2e0",
+        "b8c56d5c-7c32-4abb-9ccd-26bace9ae098",
+        "857b62bb-5985-406d-be97-30990b400393"
+      ],
+      "description": "Checks the Xero signature and replies 200 or 401"
+    },
+    {
+      "id": "89ecb5d2-6f42-457d-ad38-f659c49b5e80",
+      "name": "2. Fetch and filter invoices",
+      "nodeIds": [
+        "cd53e4ef-21fa-40a6-ae40-6d46c5a84a7d",
+        "1cb17833-3a29-4361-9563-b651d56c69e4",
+        "8871d0a0-fbc0-4cfc-b805-5f5b9341654b",
+        "b30d1b52-777f-41b5-96c3-6118e8cb7c26"
+      ],
+      "description": "Loads each invoice from Xero and keeps only approved sales invoices"
+    },
+    {
+      "id": "18c6e4c7-ba7a-4293-8a9f-5db15916d6b5",
+      "name": "3. Find contact and check WhatsApp",
+      "nodeIds": [
+        "0fb37271-7072-4aa5-b1d5-ce2fe47bb634",
+        "f85f7fe8-0d4d-44d4-8d0f-91fc2b99ea62",
+        "14483b65-bfb2-4f9a-8b40-81126a9098bd",
+        "c9bc60e4-ae79-491b-be21-73272e4cf33e"
+      ],
+      "description": "Gets the customer's mobile number and confirms it is on WhatsApp"
+    },
+    {
+      "id": "706a1bba-2a33-4886-a402-ba2ec9da4caf",
+      "name": "4. Create and send payment link",
+      "nodeIds": [
+        "3f8bf239-9325-4b49-949b-ae016e75dbcc",
+        "6a2eafe7-d5bc-469e-880e-771ba6bb3ff2",
+        "c4eeb054-5540-4f47-b24d-5db05edbb9da",
+        "63307a70-4f7f-4319-a18c-5baf019f9d07"
+      ],
+      "description": "Creates the Stripe price and link, saves it and sends it on WhatsApp"
+    },
+    {
+      "id": "36bc9560-8ecc-4553-9484-e813b504ff08",
+      "name": "6. Record payment in Xero",
+      "nodeIds": [
+        "8c83af9b-2610-4da4-8008-6e7886d115cb",
+        "8096c428-f2d6-441a-8651-d92fb0ef5088",
+        "3c27ece6-e6c5-4380-b03e-3728b4af0653",
+        "e5c5724c-3b51-4cdc-8aa1-b64eddfc4ee9"
+      ],
+      "description": "Reads the Stripe fee and records the payment on the Xero invoice"
+    },
+    {
+      "id": "be3818f4-cfe0-4559-8538-5553583e5c3e",
+      "name": "7. Post fee and mark paid",
+      "nodeIds": [
+        "925f7d7e-1a6d-4070-8031-a061adfff2c0",
+        "9287d517-8c26-4265-806e-f3cf26e07af8",
+        "8d374a56-97a8-4deb-a3ce-19382cf1cb31"
+      ],
+      "description": "Posts the Stripe fee journal and marks the invoice row as paid"
+    },
+    {
+      "id": "f3b41a72-7a8f-41d1-9100-1d72b2948044",
+      "name": "8. Error alerts",
+      "nodeIds": [
+        "4524cdad-aa4d-4470-902a-33a09513e9f4"
+      ],
+      "description": "Sends failed runs to Slack"
+    }
+  ],
+  "connections": {
+    "Log Link as Sent": {
+      "main": [
+        [
+          {
+            "node": "Loop Through Invoices in Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Signature": {
+      "main": [
+        [
+          {
+            "node": "If Signature Matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Payment Link": {
+      "main": [
+        [
+          {
+            "node": "If Payment Link Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Payment Link": {
+      "main": [
+        [
+          {
+            "node": "Send Payment Link via WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Payment in Xero": {
+      "main": [
+        [
+          {
+            "node": "Check for Transaction Fee",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Workflow Fails": {
+      "main": [
+        [
+          {
+            "node": "Notify Failure Via Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Signature Matches": {
+      "main": [
+        [
+          {
+            "node": "Respond with HTTP 200",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond with HTTP 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Invoice Data": {
+      "main": [
+        [
+          {
+            "node": "Filter Approved Sales Invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Fee in Journal": {
+      "main": [
+        [
+          {
+            "node": "Mark Invoice as Paid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond with HTTP 200": {
+      "main": [
+        [
+          {
+            "node": "Extract Events From Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Payment Link Exists": {
+      "main": [
+        [
+          {
+            "node": "Fetch Xero Contact Info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Through Invoices in Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify WhatsApp Number": {
+      "main": [
+        [
+          {
+            "node": "Confirm Number Validity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm Number Validity": {
+      "main": [
+        [
+          {
+            "node": "Create Stripe Price Object",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Payment Details": {
+      "main": [
+        [
+          {
+            "node": "Locate Payment Link Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Xero Contact Info": {
+      "main": [
+        [
+          {
+            "node": "Build Stripe Payment Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Xero Invoice Data": {
+      "main": [
+        [
+          {
+            "node": "Prepare Invoice Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Locate Payment Link Row": {
+      "main": [
+        [
+          {
+            "node": "Check Payment Already Recorded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Payment Information": {
+      "main": [
+        [
+          {
+            "node": "Log Payment in Xero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for Transaction Fee": {
+      "main": [
+        [
+          {
+            "node": "Record Fee in Journal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Invoice as Paid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Stripe Price Object": {
+      "main": [
+        [
+          {
+            "node": "Generate Stripe Payment Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Events From Invoice": {
+      "main": [
+        [
+          {
+            "node": "Fetch Xero Invoice Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Xero Invoice Triggered": {
+      "main": [
+        [
+          {
+            "node": "Compute Signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Stripe Payment Request": {
+      "main": [
+        [
+          {
+            "node": "Verify WhatsApp Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Charge and Fee Details": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Account Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Stripe Payment Link": {
+      "main": [
+        [
+          {
+            "node": "Store Payment Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Stripe Payment Confirmed": {
+      "main": [
+        [
+          {
+            "node": "Extract Payment Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Payment Already Recorded": {
+      "main": [
+        [
+          {
+            "node": "Alert Duplicate Payment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Charge and Fee Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Approved Sales Invoices": {
+      "main": [
+        [
+          {
+            "node": "Loop Through Invoices in Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Account Configuration": {
+      "main": [
+        [
+          {
+            "node": "Map Payment Information",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Payment Link via WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Log Link as Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Through Invoices in Batches": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Find Payment Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
