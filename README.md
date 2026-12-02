@@ -58,7 +58,7 @@ You need Xero with webhooks enabled, a Stripe account, a WAHA server, a Slack ch
 
 ## Related n8n templates from Intuz
 
-- [Find companies hiring on LinkedIn with Apify, enrich decision-makers, and draft Gemini-personalized outreach emails into Google Sheets. Self-hosted n8n only.](https://github.com/Intuz-production/LinkedIn-Lead-Generation)
+- [Find companies hiring on LinkedIn with Apify, enrich decision-makers, and draft Gemini-personalized outreach emails into Google Sheets. Self-hosted n8n only.](https://github.com/Intuz-production/LinkedIn-Hiring-Signal-Lead-Generation)
 - [StripePaymentGatewayHelper Android](https://github.com/Intuz-production/StripePaymentGatewayHelper_Android)
 - [Turn a prompt into a Gemini-scripted, AI-imaged video with Creatomate, then publish it to YouTube and Instagram — an automated video content factory.](https://github.com/Intuz-production/AI-video-generator-for-social-media)
 
