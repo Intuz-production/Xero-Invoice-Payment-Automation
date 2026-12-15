@@ -1,16 +1,11 @@
-*Intuz — Your automation partner, one workflow at a time.*
-
-<p align="center">
-  <picture>
-    <img alt="Banner Image" src="https://github.com/user-attachments/assets/210f97fc-0fce-404a-b647-7dfe1302cd37" />
-  </picture>
-</p>
-
-[Intuz](https://www.intuz.com) helps organizations orchestrate AI, automation, and enterprise systems through scalable workflows. Our repository showcases proven implementations across healthcare, operations, customer support, document processing, sales, and back-office functions, enabling teams to accelerate automation initiatives without starting from scratch.
-
-[N8N Creator](https://n8n.io/creators/intuz/) · [AI Automation Agency](https://www.intuz.com/company/) · [Generative AI Development Company](https://www.intuz.com/generative-ai-development/) · [For Custom Workflow Automation](https://www.intuz.com/get-started/)
-
 # Collect Xero invoice payments with Stripe Payment Links via WhatsApp
+
+Automate sending Stripe Payment Links for Xero invoices via WhatsApp and record payments and fees back to Xero, with status tracking and alerts using n8n workflow automation.
+
+**Import this workflow:** [n8n.io template](https://n8n.io/workflows/22205-collect-xero-invoice-payments-with-stripe-payment-links-via-whatsapp/) · [workflow.json](workflow.json)  
+**Built by [Intuz](https://www.intuz.com/n8n-workflow-automation-templates/)**, n8n Creator. Need it customized? [Talk to us](https://www.intuz.com/get-started/).
+
+![Collect Xero invoice payments with Stripe Payment Links via WhatsApp workflow in the n8n editor](workflow-canvas.png)
 
 ## Quick overview
 
@@ -58,21 +53,28 @@ You need Xero with webhooks enabled, a Stripe account, a WAHA server, a Slack ch
 
 ## Related n8n templates from Intuz
 
-- [Find companies hiring on LinkedIn with Apify, enrich decision-makers, and draft Gemini-personalized outreach emails into Google Sheets. Self-hosted n8n only.](https://github.com/Intuz-production/LinkedIn-Hiring-Signal-Lead-Generation)
-- [StripePaymentGatewayHelper Android](https://github.com/Intuz-production/StripePaymentGatewayHelper_Android)
-- [Turn a prompt into a Gemini-scripted, AI-imaged video with Creatomate, then publish it to YouTube and Instagram — an automated video content factory.](https://github.com/Intuz-production/AI-video-generator-for-social-media)
+- [Sync Stripe refunds to Xero and send dispute alerts with Slack](https://github.com/Intuz-production/Stripe-Xero-Automation)
+- [Send tiered overdue invoice reminders with Xero, Gmail, Slack, and Google Sheets](https://github.com/Intuz-production/Automate-Overdue-Payments)
+- [Create and approve Xero invoices from Pipedrive Closed Won deals with Slack](https://github.com/Intuz-production/Automate-Xero-Invoicing)
 
 [See all of Intuz's free n8n templates](https://www.intuz.com/n8n-workflow-automation-templates/)
 
-## Connect with us
+## About Intuz
+
+<p align="center">
+  <img alt="Intuz: your automation partner, one workflow at a time" src="https://github.com/user-attachments/assets/210f97fc-0fce-404a-b647-7dfe1302cd37" />
+</p>
 
 Intuz is a USA-based AI & workflow automation company with 16+ years of experience building custom AI-enabled workflow automations for SMBs and Enterprises, specializing in agentic AI, LLM integrations, and CRM/ERP sync across Healthcare, FinTech, eCommerce, Manufacturing, and Real Estate.
 
-* **Website:** [https://www.intuz.com](https://www.intuz.com)
-* **Email:** [getstarted@intuz.com](mailto:getstarted@intuz.com)
-* **LinkedIn:** https://www.linkedin.com/company/intuz/
-* **Get Started:** https://n8n.partnerlinks.io/intuz
+- [Free n8n workflow templates from Intuz](https://www.intuz.com/n8n-workflow-automation-templates/)
+- [Intuz on n8n.io](https://n8n.io/creators/intuz/)
+- [Workflow automation services](https://www.intuz.com/workflow-automation-services/)
+- [AI consulting company](https://www.intuz.com/ai-transformation-services/)
+- [Try n8n Cloud](https://n8n.partnerlinks.io/intuz)
+- Email: [getstarted@intuz.com](mailto:getstarted@intuz.com)
+- LinkedIn: [linkedin.com/company/intuz](https://www.linkedin.com/company/intuz/)
 
-## For Custom Workflow Automation
+## Need a custom workflow?
 
-[Click here - Get Started](https://www.intuz.com/get-started/)
+[Talk to Intuz about a custom n8n or AI workflow](https://www.intuz.com/get-started/)
